@@ -1,14 +1,14 @@
 # YouTube Channel Knowledgebase
 
-Extract marketing hacks and growth strategies from any YouTube channel, analyze them with AI, compile into a structured guide, and sync to Notion.
+Extract key insights and knowledge from any YouTube channel, analyze them with AI, compile into a structured guide, and sync to Notion.
 
-Point it at any YouTube channel that covers business or marketing topics — it will scrape videos, pull transcripts, extract actionable techniques using AI, and organize everything into a searchable knowledgebase.
+Point it at any YouTube channel — it will scrape videos, pull transcripts, extract actionable insights using AI, and organize everything into a searchable knowledgebase.
 
 ## Pipeline
 
 1. **Scrape** — Fetch video metadata from the YouTube channel using `scrapetube`
 2. **Transcripts** — Extract transcripts via Playwright + notegpt.io
-3. **Analyze** — Send transcripts to OpenAI (GPT-4o-mini) to extract marketing techniques with structured output
+3. **Analyze** — Send transcripts to OpenAI (GPT-4o-mini) to extract key insights with structured output
 4. **Compile** — Deduplicate and compile all techniques into a categorized Markdown guide
 5. **Notion Sync** — Push the guide to Notion as organized pages (one per category)
 
@@ -66,9 +66,9 @@ python main.py --dry-run
 
 - `data/videos.json` — Video metadata
 - `data/transcripts/*.json` — Individual video transcripts
-- `data/analyses/*.json` — AI-extracted marketing techniques per video
-- `output/marketing_hacks_guide.md` — Final compiled guide
+- `data/analyses/*.json` — AI-extracted insights per video
+- `output/knowledgebase_guide.md` — Final compiled guide
 
-## Marketing Categories
+## Categories
 
-Techniques are classified into 20 categories including Content Marketing, SEO & Organic Growth, Email Marketing, Paid Advertising, Community Building, Product-Led Growth, and more.
+Insights are classified into 15 categories including Strategy & Planning, Growth & Scaling, Tools & Technology, Content & Communication, Community & Networking, Monetization & Revenue, and more. Categories can be customized in `config.py`.

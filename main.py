@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI orchestrator for Marketing Hacks Extractor."""
+"""CLI orchestrator for YouTube Channel Knowledge Extractor."""
 
 import argparse
 import sys
@@ -13,7 +13,7 @@ from notion_sync import sync_to_notion
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Extract marketing hacks from a YouTube channel"
+        description="Extract knowledge and insights from a YouTube channel"
     )
     parser.add_argument(
         "--step",

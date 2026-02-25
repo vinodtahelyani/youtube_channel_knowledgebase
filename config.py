@@ -26,7 +26,7 @@ OUTPUT_DIR = BASE_DIR / "output"
 
 VIDEOS_FILE = DATA_DIR / "videos.json"
 FAILED_TRANSCRIPTS_FILE = DATA_DIR / "failed_transcripts.json"
-GUIDE_OUTPUT_FILE = OUTPUT_DIR / "marketing_hacks_guide.md"
+GUIDE_OUTPUT_FILE = OUTPUT_DIR / "knowledgebase_guide.md"
 
 # API settings
 MODEL = "gpt-4o-mini"
@@ -36,27 +36,22 @@ REQUEST_DELAY = 5  # seconds between YouTube API requests
 MAX_RETRIES = 5
 BACKOFF_BASE = 10  # seconds for exponential backoff
 
-# Marketing categories
-MARKETING_CATEGORIES = [
-    "Content Marketing",
-    "Social Media Marketing",
-    "SEO & Organic Growth",
-    "Email Marketing",
-    "Paid Advertising",
-    "Community Building",
-    "Partnerships & Collaborations",
-    "Product-Led Growth",
-    "Influencer Marketing",
-    "Referral & Word of Mouth",
-    "PR & Media Coverage",
+# Knowledge categories (customize for your channel's topic)
+CATEGORIES = [
+    "Strategy & Planning",
+    "Growth & Scaling",
+    "Tools & Technology",
+    "Content & Communication",
+    "Community & Networking",
+    "Monetization & Revenue",
+    "Operations & Processes",
+    "Leadership & Management",
+    "Product & Development",
+    "Customer & Audience",
+    "Analytics & Data",
     "Branding & Positioning",
-    "Conversion Optimization",
-    "Pricing Strategy",
-    "Launch Strategy",
-    "Customer Retention",
-    "Guerrilla Marketing",
-    "Marketplace & Platform Growth",
-    "Sales & Outbound",
+    "Partnerships & Collaborations",
+    "Lessons Learned",
     "Other",
 ]
 

@@ -1,4 +1,4 @@
-"""Sync marketing hacks to Notion — one page per category under the parent page."""
+"""Sync extracted knowledge to Notion — one page per category under the parent page."""
 
 import json
 import time
@@ -77,34 +77,34 @@ def _create_page(title, icon_emoji="📌"):
 
 # ── Build blocks for one technique ───────────────────────────────────
 
-def _technique_blocks(idx, tech):
-    """Return a list of Notion blocks representing one marketing technique."""
+def _insight_blocks(idx, insight):
+    """Return a list of Notion blocks representing one insight."""
     blocks = []
 
-    # Technique heading
-    blocks.append(_heading(2, f"{idx}. {tech['name']}"))
+    # Insight heading
+    blocks.append(_heading(2, f"{idx}. {insight['name']}"))
 
     # Description
-    if tech.get("description"):
-        blocks.append(_paragraph([_rich(tech["description"])]))
+    if insight.get("description"):
+        blocks.append(_paragraph([_rich(insight["description"])]))
 
     # Quote
-    if tech.get("quote"):
-        blocks.append(_quote_block(f"\"{tech['quote']}\""))
+    if insight.get("quote"):
+        blocks.append(_quote_block(f"\"{insight['quote']}\""))
 
     # Metadata bullets
     meta_fields = [
-        ("Founder", tech.get("founder")),
-        ("Business", tech.get("business")),
-        ("Impact", tech.get("impact")),
+        ("Speaker", insight.get("speaker")),
+        ("Topic", insight.get("topic")),
+        ("Impact", insight.get("impact")),
     ]
     for label, value in meta_fields:
         if value:
             blocks.append(_bulleted([_rich(f"{label}: ", bold=True), _rich(value)]))
 
     # Source video link
-    vid_title = tech.get("source_video_title", "")
-    vid_url = tech.get("source_url", "")
+    vid_title = insight.get("source_video_title", "")
+    vid_url = insight.get("source_url", "")
     if vid_url:
         blocks.append(
             _bulleted([
@@ -128,31 +128,26 @@ def load_all_analyses():
 
 
 CATEGORY_ICONS = {
-    "Content Marketing": "✍️",
-    "Social Media Marketing": "📱",
-    "SEO & Organic Growth": "🔍",
-    "Email Marketing": "📧",
-    "Paid Advertising": "💰",
-    "Community Building": "🤝",
+    "Strategy & Planning": "🎯",
+    "Growth & Scaling": "📈",
+    "Tools & Technology": "🔧",
+    "Content & Communication": "✍️",
+    "Community & Networking": "🤝",
+    "Monetization & Revenue": "💰",
+    "Operations & Processes": "⚙️",
+    "Leadership & Management": "👔",
+    "Product & Development": "🚀",
+    "Customer & Audience": "👥",
+    "Analytics & Data": "📊",
+    "Branding & Positioning": "🏷️",
     "Partnerships & Collaborations": "🤝",
-    "Product-Led Growth": "🚀",
-    "Influencer Marketing": "⭐",
-    "Referral & Word of Mouth": "🗣️",
-    "PR & Media Coverage": "📰",
-    "Branding & Positioning": "🎯",
-    "Conversion Optimization": "📈",
-    "Pricing Strategy": "💲",
-    "Launch Strategy": "🎬",
-    "Customer Retention": "🔄",
-    "Guerrilla Marketing": "🥷",
-    "Marketplace & Platform Growth": "🏪",
-    "Sales & Outbound": "📞",
+    "Lessons Learned": "💡",
     "Other": "📌",
 }
 
 
 def sync_to_notion():
-    """Create a category page for each marketing category and populate with techniques."""
+    """Create a category page for each category and populate with insights."""
     if not config.NOTION_TOKEN or not config.NOTION_PARENT_PAGE_ID:
         print("[notion] NOTION_TOKEN or NOTION_PARENT_PAGE_ID not set in .env — skipping.")
         return
@@ -162,72 +157,72 @@ def sync_to_notion():
         print("[notion] No analyses found. Run the analyze step first.")
         return
 
-    # Gather techniques with source info
-    all_techniques = []
+    # Gather insights with source info
+    all_insights = []
     for analysis in analyses:
         vid = analysis["video_id"]
         title = analysis.get("title", "Unknown")
-        for tech in analysis.get("techniques", []):
-            tech["source_video_id"] = vid
-            tech["source_video_title"] = title
-            tech["source_url"] = f"https://www.youtube.com/watch?v={vid}"
-            all_techniques.append(tech)
+        for insight in analysis.get("insights", []):
+            insight["source_video_id"] = vid
+            insight["source_video_title"] = title
+            insight["source_url"] = f"https://www.youtube.com/watch?v={vid}"
+            all_insights.append(insight)
 
     # Group by category
     by_category = defaultdict(list)
-    for tech in all_techniques:
-        cat = tech.get("category", "Other")
-        if cat not in config.MARKETING_CATEGORIES:
+    for insight in all_insights:
+        cat = insight.get("category", "Other")
+        if cat not in config.CATEGORIES:
             cat = "Other"
-        by_category[cat].append(tech)
+        by_category[cat].append(insight)
 
     sorted_categories = sorted(by_category.keys(), key=lambda c: len(by_category[c]), reverse=True)
 
-    print(f"[notion] Syncing {len(all_techniques)} techniques across {len(sorted_categories)} categories...")
+    print(f"[notion] Syncing {len(all_insights)} insights across {len(sorted_categories)} categories...")
 
     # ── Overview page ────────────────────────────────────────────────
     print("[notion] Creating Overview page...")
-    overview_id = _create_page("📊 Overview — Marketing Hacks Guide", "📊")
+    overview_id = _create_page("📊 Overview — Knowledgebase", "📊")
     overview_blocks = [
-        _heading(1, "Marketing Hacks Guide"),
-        _paragraph([_rich(f"Compiled from {len(analyses)} founder interviews.", italic=True)]),
+        _heading(1, "Knowledgebase Guide"),
+        _paragraph([_rich(f"Compiled from {len(analyses)} videos.", italic=True)]),
         _divider(),
         _heading(2, "Stats"),
         _bulleted([_rich(f"Videos analyzed: {len(analyses)}", bold=True)]),
-        _bulleted([_rich(f"Total techniques: {len(all_techniques)}", bold=True)]),
+        _bulleted([_rich(f"Total insights: {len(all_insights)}", bold=True)]),
         _bulleted([_rich(f"Categories: {len(sorted_categories)}", bold=True)]),
         _divider(),
-        _heading(2, "Techniques by Category"),
+        _heading(2, "Insights by Category"),
     ]
     for cat in sorted_categories:
-        overview_blocks.append(_bulleted([_rich(f"{cat}: ", bold=True), _rich(f"{len(by_category[cat])} techniques")]))
+        overview_blocks.append(_bulleted([_rich(f"{cat}: ", bold=True), _rich(f"{len(by_category[cat])} insights")]))
     _append_blocks(overview_id, overview_blocks)
     time.sleep(0.4)
 
     # ── One page per category ────────────────────────────────────────
     for cat in tqdm(sorted_categories, desc="Creating Notion pages"):
-        techniques = by_category[cat]
+        insights = by_category[cat]
         icon = CATEGORY_ICONS.get(cat, "📌")
-        page_id = _create_page(f"{cat} ({len(techniques)})", icon)
+        page_id = _create_page(f"{cat} ({len(insights)})", icon)
 
         blocks = [
             _heading(1, cat),
-            _paragraph([_rich(f"{len(techniques)} marketing techniques in this category.", italic=True)]),
+            _paragraph([_rich(f"{len(insights)} insights in this category.", italic=True)]),
             _divider(),
         ]
 
-        # Techniques
-        for idx, tech in enumerate(techniques, 1):
-            blocks.extend(_technique_blocks(idx, tech))
+        # Insights
+        for idx, insight in enumerate(insights, 1):
+            blocks.extend(_insight_blocks(idx, insight))
 
         # References & Links section at the end
         blocks.append(_heading(1, "References & Links"))
-        blocks.append(_paragraph([_rich("Source videos for techniques in this category:", italic=True)]))
+        blocks.append(_paragraph([_rich("Source videos for insights in this category:", italic=True)]))
 
         seen_urls = set()
-        for tech in techniques:
-            url = tech.get("source_url", "")
-            title = tech.get("source_video_title", "")
+        for insight in insights:
+            url = insight.get("source_url", "")
+            title = insight.get("source_video_title", "")
             if url and url not in seen_urls:
                 seen_urls.add(url)
                 blocks.append(_bulleted([_rich(title or url, link=url)]))
@@ -235,26 +230,26 @@ def sync_to_notion():
         _append_blocks(page_id, blocks)
         time.sleep(0.4)
 
-    # ── Founder Index page ───────────────────────────────────────────
-    print("[notion] Creating Founder Index page...")
-    founder_index = defaultdict(list)
-    for tech in all_techniques:
-        if tech.get("founder"):
-            founder_index[tech["founder"]].append(tech["name"])
+    # ── Speaker Index page ───────────────────────────────────────────
+    print("[notion] Creating Speaker Index page...")
+    speaker_index = defaultdict(list)
+    for insight in all_insights:
+        if insight.get("speaker"):
+            speaker_index[insight["speaker"]].append(insight["name"])
 
-    fi_id = _create_page("👤 Founder Index", "👤")
-    fi_blocks = [
-        _heading(1, "Founder Index"),
-        _paragraph([_rich(f"{len(founder_index)} founders featured.", italic=True)]),
+    si_id = _create_page("👤 Speaker Index", "👤")
+    si_blocks = [
+        _heading(1, "Speaker Index"),
+        _paragraph([_rich(f"{len(speaker_index)} speakers featured.", italic=True)]),
         _divider(),
     ]
-    for founder in sorted(founder_index.keys()):
-        techs = list(set(founder_index[founder]))
-        label = ", ".join(techs[:5])
-        if len(techs) > 5:
-            label += f" … and {len(techs) - 5} more"
-        fi_blocks.append(_bulleted([_rich(founder, bold=True), _rich(f" — {label}")]))
+    for speaker in sorted(speaker_index.keys()):
+        items = list(set(speaker_index[speaker]))
+        label = ", ".join(items[:5])
+        if len(items) > 5:
+            label += f" … and {len(items) - 5} more"
+        si_blocks.append(_bulleted([_rich(speaker, bold=True), _rich(f" — {label}")]))
 
-    _append_blocks(fi_id, fi_blocks)
+    _append_blocks(si_id, si_blocks)
 
     print(f"[notion] Done! Created {len(sorted_categories) + 2} pages under your Notion parent page.")

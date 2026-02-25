@@ -12,8 +12,8 @@ def _similarity(a, b):
     return SequenceMatcher(None, a.lower(), b.lower()).ratio()
 
 
-def _deduplicate_techniques(techniques, threshold=0.75):
-    """Remove near-duplicate techniques based on name + description similarity."""
+def _deduplicate_insights(insights, threshold=0.75):
+    """Remove near-duplicate insights based on name + description similarity."""
     unique = []
     for tech in techniques:
         is_dup = False
@@ -53,37 +53,37 @@ def compile_guide():
 
     print(f"[compiler] Compiling guide from {len(analyses)} video analyses...")
 
-    # Gather all techniques with source info
-    all_techniques = []
+    # Gather all insights with source info
+    all_insights = []
     video_lookup = {}
-    founder_index = defaultdict(list)
+    speaker_index = defaultdict(list)
 
     for analysis in analyses:
         vid = analysis["video_id"]
         title = analysis.get("title", "Unknown")
         video_lookup[vid] = title
 
-        for tech in analysis.get("techniques", []):
-            tech["source_video_id"] = vid
-            tech["source_video_title"] = title
-            tech["source_url"] = f"https://www.youtube.com/watch?v={vid}"
-            all_techniques.append(tech)
+        for insight in analysis.get("insights", []):
+            insight["source_video_id"] = vid
+            insight["source_video_title"] = title
+            insight["source_url"] = f"https://www.youtube.com/watch?v={vid}"
+            all_insights.append(insight)
 
-            founder = tech.get("founder")
-            if founder:
-                founder_index[founder].append(tech["name"])
+            speaker = insight.get("speaker")
+            if speaker:
+                speaker_index[speaker].append(insight["name"])
 
-    print(f"[compiler] Total techniques before dedup: {len(all_techniques)}")
-    all_techniques = _deduplicate_techniques(all_techniques)
-    print(f"[compiler] Total techniques after dedup: {len(all_techniques)}")
+    print(f"[compiler] Total insights before dedup: {len(all_insights)}")
+    all_insights = _deduplicate_insights(all_insights)
+    print(f"[compiler] Total insights after dedup: {len(all_insights)}")
 
     # Group by category
     by_category = defaultdict(list)
-    for tech in all_techniques:
-        cat = tech.get("category", "Other")
-        if cat not in config.MARKETING_CATEGORIES:
+    for insight in all_insights:
+        cat = insight.get("category", "Other")
+        if cat not in config.CATEGORIES:
             cat = "Other"
-        by_category[cat].append(tech)
+        by_category[cat].append(insight)
 
     # Sort categories by number of techniques (descending)
     sorted_categories = sorted(by_category.keys(), key=lambda c: len(by_category[c]), reverse=True)
@@ -92,22 +92,22 @@ def compile_guide():
     lines = []
 
     # Header
-    lines.append("# Marketing Hacks Guide: Lessons from Founder Interviews\n")
-    lines.append(f"*Compiled from {len(analyses)} founder interviews.*\n")
-    lines.append(f"**{len(all_techniques)} unique marketing techniques** across **{len(sorted_categories)} categories**\n")
+    lines.append("# Knowledgebase Guide\n")
+    lines.append(f"*Compiled from {len(analyses)} videos.*\n")
+    lines.append(f"**{len(all_insights)} unique insights** across **{len(sorted_categories)} categories**\n")
     lines.append("---\n")
 
     # Overview Stats
     lines.append("## Overview\n")
     lines.append(f"- **Videos analyzed:** {len(analyses)}")
-    lines.append(f"- **Unique techniques extracted:** {len(all_techniques)}")
+    lines.append(f"- **Unique insights extracted:** {len(all_insights)}")
     lines.append(f"- **Categories covered:** {len(sorted_categories)}")
-    lines.append(f"- **Founders featured:** {len(founder_index)}\n")
+    lines.append(f"- **Speakers featured:** {len(speaker_index)}\n")
 
     # Top categories
-    lines.append("### Top Categories by Technique Count\n")
-    lines.append("| Category | Techniques |")
-    lines.append("|----------|-----------|")
+    lines.append("### Top Categories by Insight Count\n")
+    lines.append("| Category | Insights |")
+    lines.append("|----------|---------|")
     for cat in sorted_categories:
         lines.append(f"| {cat} | {len(by_category[cat])} |")
     lines.append("")
@@ -116,49 +116,49 @@ def compile_guide():
     lines.append("## Table of Contents\n")
     for i, cat in enumerate(sorted_categories, 1):
         anchor = cat.lower().replace(" ", "-").replace("&", "").replace("/", "")
-        lines.append(f"{i}. [{cat}](#{anchor}) ({len(by_category[cat])} techniques)")
-    lines.append(f"{len(sorted_categories) + 1}. [Founder Index](#founder-index)")
+        lines.append(f"{i}. [{cat}](#{anchor}) ({len(by_category[cat])} insights)")
+    lines.append(f"{len(sorted_categories) + 1}. [Speaker Index](#speaker-index)")
     lines.append("")
     lines.append("---\n")
 
-    # Techniques by Category
+    # Insights by Category
     for cat in sorted_categories:
-        techniques = by_category[cat]
+        insights = by_category[cat]
         lines.append(f"## {cat}\n")
-        lines.append(f"*{len(techniques)} techniques in this category.*\n")
+        lines.append(f"*{len(insights)} insights in this category.*\n")
 
-        for j, tech in enumerate(techniques, 1):
-            lines.append(f"### {j}. {tech['name']}\n")
+        for j, insight in enumerate(insights, 1):
+            lines.append(f"### {j}. {insight['name']}\n")
 
-            if tech.get("description"):
-                lines.append(f"{tech['description']}\n")
+            if insight.get("description"):
+                lines.append(f"{insight['description']}\n")
 
-            if tech.get("quote"):
-                lines.append(f"> \"{tech['quote']}\"\n")
+            if insight.get("quote"):
+                lines.append(f"> \"{insight['quote']}\"\n")
 
             details = []
-            if tech.get("founder"):
-                details.append(f"**Founder:** {tech['founder']}")
-            if tech.get("business"):
-                details.append(f"**Business:** {tech['business']}")
-            if tech.get("impact"):
-                details.append(f"**Impact:** {tech['impact']}")
-            if tech.get("source_video_title"):
-                details.append(f"**Source:** [{tech['source_video_title']}]({tech.get('source_url', '')})")
+            if insight.get("speaker"):
+                details.append(f"**Speaker:** {insight['speaker']}")
+            if insight.get("topic"):
+                details.append(f"**Topic:** {insight['topic']}")
+            if insight.get("impact"):
+                details.append(f"**Impact:** {insight['impact']}")
+            if insight.get("source_video_title"):
+                details.append(f"**Source:** [{insight['source_video_title']}]({insight.get('source_url', '')})")
 
             if details:
                 lines.append(" | ".join(details) + "\n")
 
             lines.append("---\n")
 
-    # Founder Index
-    lines.append("## Founder Index\n")
-    for founder in sorted(founder_index.keys()):
-        techniques = founder_index[founder]
-        unique_techniques = list(set(techniques))
-        lines.append(f"- **{founder}**: {', '.join(unique_techniques[:5])}")
-        if len(unique_techniques) > 5:
-            lines.append(f"  ...and {len(unique_techniques) - 5} more")
+    # Speaker Index
+    lines.append("## Speaker Index\n")
+    for speaker in sorted(speaker_index.keys()):
+        insights = speaker_index[speaker]
+        unique_insights = list(set(insights))
+        lines.append(f"- **{speaker}**: {', '.join(unique_insights[:5])}")
+        if len(unique_insights) > 5:
+            lines.append(f"  ...and {len(unique_insights) - 5} more")
     lines.append("")
 
     # Footer
