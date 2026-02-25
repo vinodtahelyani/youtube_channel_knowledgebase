@@ -14,8 +14,8 @@ NOTION_TOKEN = os.getenv("NOTION_TOKEN")
 NOTION_PARENT_PAGE_ID = os.getenv("NOTION_PARENT_PAGE_ID")
 
 # YouTube channel
-CHANNEL_URL = "https://www.youtube.com/@starterstory"
-CHANNEL_USERNAME = "starterstory"
+CHANNEL_URL = os.getenv("CHANNEL_URL", "https://www.youtube.com/@yourchannel")
+CHANNEL_USERNAME = os.getenv("CHANNEL_USERNAME", "yourchannel")
 
 # Paths
 BASE_DIR = Path(__file__).parent

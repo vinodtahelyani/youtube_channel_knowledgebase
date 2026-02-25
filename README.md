@@ -1,8 +1,8 @@
 # YouTube Channel Knowledgebase
 
-Extract marketing hacks and growth strategies from YouTube channel interviews, analyze them with AI, compile into a structured guide, and sync to Notion.
+Extract marketing hacks and growth strategies from any YouTube channel, analyze them with AI, compile into a structured guide, and sync to Notion.
 
-Built to process the [Starter Story](https://www.youtube.com/@starterstory) YouTube channel — which interviews founders about how they built their businesses.
+Point it at any YouTube channel that covers business or marketing topics — it will scrape videos, pull transcripts, extract actionable techniques using AI, and organize everything into a searchable knowledgebase.
 
 ## Pipeline
 
@@ -39,6 +39,8 @@ Copy `.env.example` to `.env` and fill in:
 | `OPENAI_API_KEY` | OpenAI API key for transcript analysis |
 | `NOTION_TOKEN` | Notion integration token (optional, for sync) |
 | `NOTION_PARENT_PAGE_ID` | Notion page ID to create sub-pages under (optional) |
+| `CHANNEL_URL` | YouTube channel URL to process |
+| `CHANNEL_USERNAME` | YouTube channel username (without @) |
 
 ## Usage
 

@@ -13,7 +13,7 @@ NOTEGPT_URL = "https://notegpt.io/youtube-transcript-generator"
 
 
 def scrape_video_list(limit=None):
-    """Scrape all video metadata from the Starter Story channel."""
+    """Scrape all video metadata from the configured YouTube channel."""
     if config.VIDEOS_FILE.exists():
         print(f"[scraper] {config.VIDEOS_FILE} already exists, loading cached data.")
         with open(config.VIDEOS_FILE) as f:

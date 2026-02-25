@@ -190,7 +190,7 @@ def sync_to_notion():
     overview_id = _create_page("📊 Overview — Marketing Hacks Guide", "📊")
     overview_blocks = [
         _heading(1, "Marketing Hacks Guide"),
-        _paragraph([_rich(f"Compiled from {len(analyses)} founder interviews on the Starter Story YouTube channel.", italic=True)]),
+        _paragraph([_rich(f"Compiled from {len(analyses)} founder interviews.", italic=True)]),
         _divider(),
         _heading(2, "Stats"),
         _bulleted([_rich(f"Videos analyzed: {len(analyses)}", bold=True)]),

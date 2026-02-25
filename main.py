@@ -13,7 +13,7 @@ from notion_sync import sync_to_notion
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Extract marketing hacks from Starter Story YouTube channel"
+        description="Extract marketing hacks from a YouTube channel"
     )
     parser.add_argument(
         "--step",

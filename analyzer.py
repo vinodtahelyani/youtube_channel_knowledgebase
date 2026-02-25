@@ -54,7 +54,7 @@ def chunk_text(text, max_tokens=config.MAX_TOKENS_PER_CHUNK, overlap=config.CHUN
     return chunks
 
 
-SYSTEM_PROMPT = """You are an expert marketing analyst. Analyze the following YouTube video transcript from the Starter Story channel (which interviews founders about how they built their businesses).
+SYSTEM_PROMPT = """You are an expert marketing analyst. Analyze the following YouTube video transcript from a channel that interviews founders about how they built their businesses.
 
 Extract ALL marketing techniques, growth hacks, and business strategies mentioned. For each technique:
 1. Give it a clear, actionable name
