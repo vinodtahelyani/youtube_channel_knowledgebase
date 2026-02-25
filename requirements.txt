@@ -1,0 +1,8 @@
+scrapetube
+youtube-transcript-api
+openai
+tiktoken
+tqdm
+pydantic
+python-dotenv
+notion-client

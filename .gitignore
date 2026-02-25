@@ -1,0 +1,21 @@
+# Environment & secrets
+.env
+cookies.txt
+
+# Data (generated at runtime)
+data/
+output/
+
+# OS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
